@@ -1,0 +1,35 @@
+id: DET-EDR-0011
+name: Office Process Launching Encoded PowerShell
+version: 1
+status: production
+owner: detection-eng
+intent: Detect malicious behavior where Office processes like winword.exe launch encoded PowerShell.
+severity: high
+mitre:
+  attack: [T1566.001]
+  atlas: []
+matrices: [attack]
+data_sources:
+  - index: edr
+    required_fields: [process, command_line, parent_process, user]
+search: |
+  index=edr (parent_process="WINWORD.EXE" OR parent_process="EXCEL.EXE" OR parent_process="POWERPNT.EXE")
+  command_line="*powershell.exe*" command_line="*-enc*"
+  | stats count by user, process, command_line, parent_process
+schedule:
+  cron: "*/5 * * * *"
+  earliest: -15m
+  latest: now
+suppression:
+  fields: [user, parent_process]
+  period: 1h
+entity_fields: [user, parent_process]
+false_positives:
+  - Legitimate administrative scripts using Office macros
+exceptions_ref: null
+triage_hints:
+  - Verify if executed commands are malicious or part of administrative tasks
+tests:
+  positive: ""
+  negative: ""
+expires_at: null
