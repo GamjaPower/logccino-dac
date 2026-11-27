@@ -1,0 +1,35 @@
+id: DET-WAF-0001
+name: AI Agent Multiple Sensitive Path Probes
+version: 1
+status: experimental
+owner: detection-eng
+intent: Detect external AI agent scanners probing WAF sensitive paths more than twice.
+severity: high
+mitre:
+  attack: [T1595.002]
+  atlas: []
+matrices: [attack, logmon]
+data_sources:
+  - index: waf
+    required_fields: [src_ip, uri_path, http_user_agent]
+search: |
+  index=waf (uri_path="/.env" OR uri_path="/.git/config" OR uri_path="/.aws/credentials")
+  | stats count dc(uri_path) as paths values(uri_path) as uri_path latest(http_user_agent) as http_user_agent by src_ip
+  | where paths>=2
+schedule:
+  cron: "*/5 * * * *"
+  earliest: -15m
+  latest: now
+suppression:
+  fields: [src_ip]
+  period: 1h
+entity_fields: [src_ip]
+false_positives:
+  - Authorized vulnerability scanners
+exceptions_ref: null
+triage_hints:
+  - Verify with svc index for related 2xx responses
+tests:
+  positive: ""
+  negative: ""
+expires_at: null
