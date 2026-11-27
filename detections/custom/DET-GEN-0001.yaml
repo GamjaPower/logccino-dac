@@ -1,0 +1,14 @@
+id: DET-GEN-0001
+name: "Unspecified Detection Intent"
+intent: "No detection behavior or event pattern was provided, so a meaningful detection cannot be defined."
+status: experimental
+version: 1
+severity: info
+search: 'index=fw | head 1'
+entity_fields: []
+mitre:
+  atlas: []
+  attack: []
+data_sources: []
+schedule:
+  cron: "*/5 * * * *"
